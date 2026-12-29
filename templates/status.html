@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Состояние{% endblock %}
+{% block service_title %}Состояние сервиса{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Состояние</h1>
+  <p>health: {{ health }}</p>
+  <p>ready: {{ ready }}</p>
+  <p>режим: {% if demo %}демо{% else %}платформа{% endif %}</p>
+</section>
+{% endblock %}

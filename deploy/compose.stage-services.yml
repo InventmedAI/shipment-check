@@ -1,0 +1,17 @@
+services:
+  platform-mock:
+    build:
+      context: ../../medtech-matcher
+      dockerfile: services/platform_mock/Dockerfile
+    environment:
+      PLATFORM_MOCK_AUTH: "1"
+      PLATFORM_MOCK_KEYS: ${PLATFORM_MOCK_KEYS:-}
+    ports:
+      - "8090:8090"
+  proxy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile.stage:/etc/caddy/Caddyfile:ro

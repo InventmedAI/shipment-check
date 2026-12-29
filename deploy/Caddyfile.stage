@@ -1,0 +1,9 @@
+stage-services.medtech.incetro.ru {
+  handle /platform/* {
+    uri strip_prefix /platform
+    reverse_proxy platform-mock:8090
+  }
+  handle /<service>/* {
+    reverse_proxy <service>:8000
+  }
+}

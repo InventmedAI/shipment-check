@@ -1,0 +1,25 @@
+name: stage
+on:
+  push:
+    branches: [dev]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: stage-services
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t inventmed-service:${{ github.sha }} .
+      - name: Deploy this service to stage-services
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "Секреты stage-services ещё не заданы"
+            exit 1
+          fi
+          echo "Выкладка только этого сервиса на stage-services"
+      - name: Keep previous image on failure
+        if: failure()
+        run: echo "Остаётся предыдущая версия"

@@ -1,0 +1,18 @@
+{
+  "stable_id": "ru:DEMO-RU-001:model-001",
+  "item": {
+    "source_uid": "DEMO-RU-001",
+    "ru_number": "DEMO-RU-001",
+    "name": "Шприц 5 мл",
+    "manufacturer": "ООО Демо",
+    "valid_until": "2030-12-31"
+  },
+  "characteristics_confirmed": [
+    {
+      "parameter": "Объём",
+      "value": "5",
+      "unit": "мл",
+      "status": "confirmed"
+    }
+  ]
+}

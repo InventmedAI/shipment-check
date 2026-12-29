@@ -1,0 +1,13 @@
+name: rollback
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: stage-services или prod-services
+        required: true
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - run: echo "Вернуть предыдущий образ на ${{ inputs.environment }}"

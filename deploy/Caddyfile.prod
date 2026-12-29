@@ -1,0 +1,5 @@
+services.medtech.incetro.ru {
+  handle /<service>/* {
+    reverse_proxy <service>:8000
+  }
+}

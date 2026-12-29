@@ -1,0 +1,20 @@
+name: example-service
+title: Пример сервиса InventMed
+owner: inventmed
+path: /example-service
+template_version: "1.0.0"
+sdk_version: "1.0.0"
+rules_version: "1.0.0"
+permissions:
+  - selection.read
+  - ru.read
+  - eis.read
+  - ktru.read
+  - catalog.read
+health: /health
+ready: /ready
+sso:
+  client_id: service-example-service
+  role: service.example-service.user
+stage_url: https://stage-services.medtech.incetro.ru/example-service
+prod_url: https://services.medtech.incetro.ru/example-service

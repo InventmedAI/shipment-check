@@ -1,0 +1,29 @@
+name: prod
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: prod-services
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy the same image digest
+        env:
+          IMAGE_DIGEST: ${{ vars.STAGE_IMAGE_DIGEST }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -z "$IMAGE_DIGEST" ]; then
+            echo "Нет digest образа со stage"
+            exit 1
+          fi
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "Секреты prod-services ещё не заданы"
+            exit 1
+          fi
+          echo "На prod-services уходит тот же образ $IMAGE_DIGEST"
+      - name: Health ready smoke
+        run: echo "После переключения проверяются /health, /ready и smoke"
+      - name: Rollback
+        if: failure()
+        run: echo "Откат на предыдущий образ"

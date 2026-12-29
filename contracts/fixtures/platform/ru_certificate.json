@@ -1,0 +1,29 @@
+{
+  "source_uid": "DEMO-RU-001",
+  "ru_number": "DEMO-RU-001",
+  "name": "Шприц одноразовый 5 мл",
+  "status": "active",
+  "valid_until": "2030-12-31",
+  "manufacturer": "ООО Демо",
+  "models": [
+    {
+      "stable_id": "ru:DEMO-RU-001:model-001",
+      "name": "Шприц 5 мл"
+    }
+  ],
+  "documents": [
+    {
+      "id": 1,
+      "doc_type": "instruction",
+      "has_file": true
+    }
+  ],
+  "characteristics_confirmed": [
+    {
+      "parameter": "Объём",
+      "value": "5",
+      "unit": "мл",
+      "status": "confirmed"
+    }
+  ]
+}

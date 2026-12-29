@@ -1,0 +1,9 @@
+---
+description: Ветки, PR и выкладка
+alwaysApply: true
+---
+
+- Рабочая ветка: `feature/*` от `dev`.
+- Слияние в `dev` выкладывает stage. Слияние в `main` выкладывает production.
+- Проверки CI не обходи. Прямой push в `main` закрыт.
+- `make deploy` только описывает процесс CI и не ходит по SSH.

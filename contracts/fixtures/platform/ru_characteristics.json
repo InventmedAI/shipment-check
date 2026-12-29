@@ -1,0 +1,15 @@
+{
+  "results": [
+    {
+      "stable_id": "ru:DEMO-RU-001:model-001",
+      "characteristics_confirmed": [
+        {
+          "parameter": "Объём",
+          "value": "5",
+          "unit": "мл",
+          "status": "confirmed"
+        }
+      ]
+    }
+  ]
+}
