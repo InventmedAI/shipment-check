@@ -8,8 +8,9 @@ start:
 	$(PYTHON) manage.py migrate
 	$(PYTHON) manage.py runserver 8000
 
+demo: export INVENTMED_FIXTURES=1
 demo:
-	set INVENTMED_FIXTURES=1&& $(PYTHON) manage.py migrate && $(PYTHON) manage.py runserver 8000
+	$(PYTHON) manage.py migrate && $(PYTHON) manage.py runserver 8000
 
 test:
 	$(PYTHON) manage.py test tests

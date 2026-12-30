@@ -1,0 +1,1736 @@
+openapi: 3.1.0
+info:
+  title: InventMed AI Selection API
+  version: 0.1.0
+  description: |
+    Внешний HTTP API системы подбора медизделий (core-api).
+
+    **Базовый URL:** `/` (порт 8000 в dev).
+
+    **Формат:** JSON, UTF-8.
+
+    **Аутентификация:** для сервисов заказчика нужен ключ
+    `Authorization: Bearer` или `X-Api-Key`, если `PLATFORM_API_AUTH=1`.
+    Права: `selection.read`, `ru.read`, `eis.read`, `ktru.read`, `catalog.read`.
+
+    Статус реализации эндпоинтов:
+    - без пометки — реализовано;
+    - `x-implementation: planned` — в roadmap, ответ 501 или отсутствует.
+
+    Источник истины: этот файл. Подробнее — [docs/api.md](../docs/api.md).
+
+servers:
+  # Relative = same host as Swagger/UI (local or prod). Avoids CORS on Try it out.
+  - url: /
+    description: Current host (recommended for Swagger)
+  - url: http://127.0.0.1:8000
+    description: Local dev (Docker core)
+  - url: https://medtech.incetro.ru
+    description: Production
+
+tags:
+  - name: system
+    description: Health и готовность
+  - name: meta
+    description: Версия и метаданные API
+  - name: selection
+    description: Подбор медизделий
+  - name: platform
+    description: Внешний фасад для сервисов заказчика
+
+paths:
+  /health:
+    get:
+      tags: [system]
+      summary: Health check
+      description: Процесс core-api жив. Не проверяет registry и БД.
+      operationId: getHealth
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+              example:
+                status: ok
+                service: medtech-matcher
+
+  /ready:
+    get:
+      tags: [system]
+      summary: Readiness check
+      description: |
+        Готовность к приёму запросов подбора.
+        При `REGISTRY_BACKEND=http` дополнительно пингует registry-сервисы.
+      operationId: getReady
+      responses:
+        "200":
+          description: Ready or degraded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadyResponse"
+
+  /v1/meta/version:
+    get:
+      tags: [meta]
+      summary: Версия API
+      operationId: getApiVersion
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionResponse"
+
+  /v1/meta/openapi.yaml:
+    get:
+      tags: [meta]
+      summary: OpenAPI specification (YAML)
+      description: Отдаёт этот файл спецификации.
+      operationId: getOpenApiYaml
+      responses:
+        "200":
+          description: OpenAPI 3.1 YAML
+          content:
+            application/yaml:
+              schema:
+                type: string
+
+  /api/docs:
+    get:
+      tags: [meta]
+      summary: Swagger UI
+      description: Интерактивная документация API (Swagger UI).
+      operationId: getSwaggerUi
+      responses:
+        "200":
+          description: HTML Swagger UI
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /api/redoc:
+    get:
+      tags: [meta]
+      summary: ReDoc
+      description: Альтернативная интерактивная документация API.
+      operationId: getRedoc
+      responses:
+        "200":
+          description: HTML ReDoc
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /v1/selection/search:
+    post:
+      tags: [selection]
+      summary: Подбор медизделий
+      description: |
+        Основной эндпоинт: `SelectionRequest` → `SelectionResult`.
+
+        Orchestrator строит план, обращается к registry (fixture / http mocks / live)
+        и возвращает короткий список кандидатов с объяснениями.
+      operationId: postSelectionSearch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SelectionRequest"
+            examples:
+              s01_exact_ru:
+                summary: S01 — точный номер РУ
+                value:
+                  ru_number: "ФСЗ 2010/12345"
+                  filters:
+                    only_active_ru: true
+                  limits:
+                    top_k: 10
+              s02_nkmi_text:
+                summary: S02 — НКМИ + название
+                value:
+                  query_text: "механический стетоскоп"
+                  nkmi_codes: ["124550"]
+                  filters:
+                    only_active_ru: true
+                  limits:
+                    top_k: 10
+              s03_okp:
+                summary: S03 — старый ОКП
+                value:
+                  okp_codes: ["94 4460"]
+                  limits:
+                    top_k: 10
+              s04_pp1875:
+                summary: S04 — кандидат в перечне ПП №1875
+                value:
+                  nkmi_codes: ["260280"]
+                  okpd2_codes: ["32.50.50.190"]
+                  limits:
+                    top_k: 10
+              s05_gisp_unknown:
+                summary: S05 — ГИСП ИНН неизвестен
+                value:
+                  query_text: "глюкометр портативный"
+                  model: "GlucoOne"
+                  manufacturer: "ООО Новые Приборы"
+                  nkmi_codes: ["172150"]
+                  limits:
+                    top_k: 10
+              s06_ambiguous:
+                summary: S06 — неоднозначное правило ПП №1875
+                value:
+                  ru_number: "ФСЗ 2012/5566"
+                  limits:
+                    top_k: 10
+      responses:
+        "200":
+          description: Результат подбора
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SelectionResult"
+        "400":
+          description: Ошибка валидации запроса
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/selection/ai/search:
+    post:
+      tags: [selection]
+      summary: ИИ-разбор и подбор по позициям
+      description: |
+        Принимает свободный текст и/или файлы (DOCX, XLSX, PDF, PNG/JPG).
+        GPT разбирает вход на позиции (`SelectionRequest` каждая),
+        включая явные требования к характеристикам. Ядро выполняет
+        подбор параллельно и сравнивает требования с библиотекой.
+        Лимит позиций — `AI_MAX_POSITIONS`.
+      operationId: postSelectionAiSearch
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  description: Свободный текст запроса
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                top_k:
+                  type: integer
+                  default: 10
+                only_active_ru:
+                  type: boolean
+                  default: true
+                include_probable:
+                  type: boolean
+                  default: true
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                top_k:
+                  type: integer
+                only_active_ru:
+                  type: boolean
+                include_probable:
+                  type: boolean
+      responses:
+        "200":
+          description: Пакет разбора и результаты по позициям
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSelectionBatchResponse"
+        "400":
+          description: Пустой вход / слишком много позиций / битый файл
+        "502":
+          description: Ошибка модели
+        "503":
+          description: ИИ не настроен (нет OPENAI_API_KEY)
+
+  /v1/selection/eis/search:
+    post:
+      tags: [selection]
+      summary: Подбор по сохранённому извещению ЕИС
+      description: |
+        Читает сохранённую карточку ЕИС, берёт характеристики позиции
+        из локального справочника КТРУ и, если файл ТЗ уже доступен,
+        добавляет его требования рядом. Повторный запрос в ЕИС не выполняется.
+      operationId: postSelectionEisSearch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reestr_number]
+              properties:
+                reestr_number:
+                  type: string
+                line_no:
+                  type: integer
+                top_k:
+                  type: integer
+      responses:
+        "200":
+          description: Позиции извещения и результаты подбора
+        "404":
+          description: Извещение не найдено
+
+  /v1/selection/ai/parse:
+    post:
+      tags: [selection]
+      summary: Только ИИ-разбор (без поиска)
+      description: Отладка и проверка качества разбора на примерах.
+      operationId: postSelectionAiParse
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+      responses:
+        "200":
+          description: Результат разбора
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSelectionBatchResponse"
+        "400":
+          description: Ошибка разбора
+        "502":
+          description: Ошибка модели
+        "503":
+          description: ИИ не настроен
+
+  /v1/selection/ai/{batch_id}:
+    get:
+      tags: [selection]
+      summary: Пакет ИИ-разбора из истории
+      operationId: getSelectionAiBatch
+      parameters:
+        - name: batch_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Пакет с позициями и сохранёнными результатами
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSelectionBatchResponse"
+        "404":
+          description: Пакет не найден
+
+  /v1/selection/search/preview-plan:
+    post:
+      tags: [selection]
+      summary: Preview execution plan
+      description: |
+        Debug: только `QueryPlanner`, без обращений к registry.
+        Показывает, какие ветки retriever и enrichment будут активны.
+      operationId: postSelectionPreviewPlan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SelectionRequest"
+      responses:
+        "200":
+          description: План выполнения
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionPlan"
+        "400":
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/selection/history:
+    get:
+      tags: [selection]
+      summary: История запросов подбора
+      description: Список прошлых подборов с пагинацией (из PostgreSQL).
+      operationId: getSelectionHistory
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Страница истории
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SelectionHistoryPage"
+              example:
+                count: 1
+                page: 1
+                page_size: 20
+                results:
+                  - request_id: "00000000-0000-0000-0000-000000000001"
+                    created_at: "2026-08-31T12:00:00Z"
+                    query_summary: "РУ ФСЗ 2010/12345"
+                    candidates_count: 1
+                    timing_total_ms: 145
+
+  /v1/selection/export:
+    post:
+      tags: [selection]
+      summary: Экспорт результата подбора
+      description: |
+        Выгрузка сохранённого подбора в Excel или CSV.
+        Сейчас заглушка: ответ `501` с телом `ErrorResponse`.
+      x-implementation: planned
+      operationId: postSelectionExport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SelectionExportRequest"
+            example:
+              request_id: "00000000-0000-0000-0000-000000000001"
+              format: xlsx
+      responses:
+        "200":
+          description: Готовый файл или ссылка на скачивание
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SelectionExportResponse"
+              example:
+                request_id: "00000000-0000-0000-0000-000000000001"
+                format: xlsx
+                download_url: "/v1/selection/export/00000000-0000-0000-0000-000000000001.xlsx"
+                expires_at: "2026-08-31T13:00:00Z"
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Подбор не найден
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "501":
+          description: Не реализовано (фаза H — UI/export)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                detail: "Not implemented: selection export (phase H)"
+
+  /v1/selection/{request_id}:
+    get:
+      tags: [selection]
+      summary: Повторный просмотр подбора
+      description: |
+        Исходный `SelectionRequest` и полный `SelectionResult`
+        по `request_id` из истории.
+      operationId: getSelectionById
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+      responses:
+        "200":
+          description: Сохранённый запрос и результат
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SelectionHistoryDetail"
+        "404":
+          description: Запрос не найден
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/items/{stable_id}:
+    get:
+      tags: [platform]
+      summary: Карточка изделия
+      description: |
+        Карточка модели по stable_id. Требует право `ru.read`.
+      operationId: getItemByStableId
+      security:
+        - PlatformApiKey: []
+      parameters:
+        - name: stable_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "ru:ФСЗ-2010-12345:model-001"
+      responses:
+        "200":
+          description: Карточка позиции
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemCard"
+        "404":
+          description: Не найдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Нет ключа
+        "403":
+          description: Недостаточно прав
+        "503":
+          description: Источник недоступен
+
+  /v1/ru/certificates:
+    get:
+      tags: [platform]
+      summary: Список карточек РУ
+      operationId: listRuCertificates
+      security:
+        - PlatformApiKey: []
+      parameters:
+        - in: query
+          name: q
+          schema: {type: string}
+        - in: query
+          name: page
+          schema: {type: integer}
+        - in: query
+          name: page_size
+          schema: {type: integer}
+        - in: query
+          name: only_active
+          schema: {type: boolean}
+      responses:
+        "200": {description: Список}
+        "401": {description: Нет ключа}
+        "403": {description: Недостаточно прав}
+
+  /v1/ru/certificates/{source_uid}:
+    get:
+      tags: [platform]
+      summary: Карточка РУ
+      operationId: getRuCertificate
+      security:
+        - PlatformApiKey: []
+      parameters:
+        - in: path
+          name: source_uid
+          required: true
+          schema: {type: string}
+      responses:
+        "200": {description: Карточка}
+        "404": {description: Не найдено}
+
+  /v1/ru/documents/{document_id}/file:
+    get:
+      tags: [platform]
+      summary: Файл паспорта или инструкции РУ
+      operationId: getRuDocumentFile
+      security:
+        - PlatformApiKey: []
+      parameters:
+        - in: path
+          name: document_id
+          required: true
+          schema: {type: integer}
+      responses:
+        "200": {description: Файл}
+        "401": {description: Нет ключа}
+        "403": {description: Недостаточно прав}
+        "404": {description: Не найдено}
+        "503": {description: Источник недоступен}
+
+  /v1/ru/characteristics/lookup:
+    post:
+      tags: [platform]
+      summary: Подтверждённые характеристики моделей
+      operationId: lookupRuCharacteristics
+      security:
+        - PlatformApiKey: []
+      responses:
+        "200": {description: Характеристики}
+        "401": {description: Нет ключа}
+        "403": {description: Недостаточно прав}
+        "503": {description: Источник недоступен}
+
+  /v1/eis/notices:
+    get:
+      tags: [platform]
+      summary: Список сохранённых извещений ЕИС
+      operationId: listEisNotices
+      security:
+        - PlatformApiKey: []
+      responses:
+        "200": {description: Список}
+
+  /v1/eis/notices/{reestr_number}:
+    get:
+      tags: [platform]
+      summary: Карточка извещения ЕИС
+      operationId: getEisNotice
+      security:
+        - PlatformApiKey: []
+      parameters:
+        - in: path
+          name: reestr_number
+          required: true
+          schema: {type: string}
+      responses:
+        "200": {description: Карточка}
+        "401": {description: Нет ключа}
+        "403": {description: Недостаточно прав}
+        "404": {description: Не найдено}
+        "503": {description: Источник недоступен}
+
+  /v1/eis/notices/{reestr_number}/attachments/{document_id}/file:
+    get:
+      tags: [platform]
+      summary: Файл вложения извещения ЕИС
+      operationId: getEisAttachmentFile
+      security:
+        - PlatformApiKey: []
+      parameters:
+        - in: path
+          name: reestr_number
+          required: true
+          schema: {type: string}
+        - in: path
+          name: document_id
+          required: true
+          schema: {type: integer}
+      responses:
+        "200": {description: Файл}
+        "401": {description: Нет ключа}
+        "403": {description: Недостаточно прав}
+        "404": {description: Не найдено}
+        "503": {description: Источник недоступен}
+
+  /v1/ktru/{code}:
+    get:
+      tags: [platform]
+      summary: Карточка позиции КТРУ
+      operationId: getKtruNode
+      security:
+        - PlatformApiKey: []
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: {type: string}
+      responses:
+        "200": {description: Карточка}
+
+  /v1/catalog/services:
+    get:
+      tags: [platform]
+      summary: Витрина сервисов заказчика
+      operationId: listCatalogServices
+      security:
+        - PlatformApiKey: []
+      responses:
+        "200": {description: Список без ключей}
+    post:
+      tags: [platform]
+      summary: Регистрация сервиса
+      operationId: registerCatalogService
+      security:
+        - PlatformApiKey: []
+      responses:
+        "201": {description: Создано}
+        "403": {description: Нужен инфраструктурный ключ}
+
+  /v1/catalog/services/{name}:
+    patch:
+      tags: [platform]
+      summary: Обновить адреса и версию сервиса
+      operationId: patchCatalogService
+      security:
+        - PlatformApiKey: []
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema: {type: string}
+      responses:
+        "200": {description: Обновлено}
+        "403": {description: Нужен инфраструктурный ключ}
+        "404": {description: Не найдено}
+
+  /v1/meta/status:
+    get:
+      tags: [meta]
+      summary: Сводка статуса core + registry
+      description: |
+        Данные для страницы `/status`: режим каждого реестра (fixture/mock/live),
+        reachability, latency, version. Позже — freshness ETL.
+      operationId: getMetaStatus
+      responses:
+        "200":
+          description: System status snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /status:
+    get:
+      tags: [meta]
+      summary: Дашборд состояния сервисов (HTML)
+      operationId: getStatusPage
+      responses:
+        "200":
+          description: HTML monitoring page
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /v1/meta/sources:
+    get:
+      tags: [meta]
+      summary: Статус источников данных (реестров)
+      x-implementation: done
+      description: |
+        Версии и статус sync реестров (из `/version` + `/sync` сервисов
+        и журнала `SourceSyncRun` в core).
+      operationId: getMetaSources
+      responses:
+        "200":
+          description: Версии и статус sync реестров
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SourcesStatusResponse"
+
+  /v1/admin/sources/{source}/sync:
+    post:
+      tags: [admin]
+      summary: Поставить sync источника в очередь
+      x-implementation: done
+      description: |
+        Ставит job в Redis (scheduler/worker) или вызывает registry
+        `POST /sync` напрямую, если Redis недоступен.
+        Повтор при активном запуске — `409` (кроме `force: true`).
+      operationId: postAdminSourceSync
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [ru, classifier, ktru, compliance, origin]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                force:
+                  type: boolean
+                  default: false
+      responses:
+        "202":
+          description: Job принят
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SourceSyncRunResponse"
+        "409":
+          description: Sync уже в очереди или выполняется
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SourceSyncRunResponse"
+        "404":
+          description: Неизвестный source
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/admin/sources:
+    get:
+      tags: [admin]
+      summary: Обзор источников для админ-UI
+      x-implementation: done
+      operationId: getAdminSources
+      responses:
+        "200":
+          description: Список источников со статусом и флагом доступа
+
+  /v1/admin/sources/{source}:
+    get:
+      tags: [admin]
+      summary: Карточка источника (инструкции, поля, журнал)
+      x-implementation: done
+      operationId: getAdminSource
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [ru, classifier, ktru, compliance, origin]
+      responses:
+        "200":
+          description: Детали для модалок UI
+        "404":
+          description: Неизвестный source
+
+  /v1/admin/sources/{source}/access:
+    put:
+      tags: [admin]
+      summary: Сохранить доступы источника
+      x-implementation: done
+      description: Секреты в ответе только masked; пустой secret не затирает старый.
+      operationId: putAdminSourceAccess
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [ru, classifier, ktru, compliance, origin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                values:
+                  type: object
+                  additionalProperties:
+                    type: string
+      responses:
+        "200":
+          description: Поля доступа после сохранения
+        "404":
+          description: Неизвестный source
+
+components:
+  securitySchemes:
+    PlatformApiKey:
+      type: http
+      scheme: bearer
+      description: Сервисный ключ платформы. Допустимо также X-Api-Key.
+  parameters:
+    RequestId:
+      name: request_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        service:
+          type: string
+          example: medtech-matcher
+
+    ReadyResponse:
+      type: object
+      required: [status, registry_backend, registry_mode]
+      properties:
+        status:
+          type: string
+          enum: [ready, degraded]
+        registry_backend:
+          type: string
+          enum: [fixture, http, inprocess]
+          description: Как orchestrator обращается к реестрам
+        registry_mode:
+          type: string
+          enum: [fixture, mock, live, mixed]
+          description: Вычисляется по адресам реестров (*_URL); mixed — часть mock, часть live
+        database:
+          type: boolean
+          description: Доступность PostgreSQL / БД core
+        registry_services:
+          type: object
+          description: Только при registry_backend=http
+          additionalProperties:
+            type: boolean
+          example:
+            classifier: true
+            ru: true
+            ktru: true
+            compliance: true
+            origin: true
+
+    VersionResponse:
+      type: object
+      required: [api_version, mode, registry_backend]
+      properties:
+        api_version:
+          type: string
+          example: "0.1.0"
+        mode:
+          type: string
+          enum: [mock, live]
+        registry_backend:
+          type: string
+          enum: [fixture, http, inprocess]
+
+    SelectionRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        query_text:
+          type: [string, "null"]
+          description: Свободный текст / название изделия
+        ru_number:
+          type: [string, "null"]
+          description: Точный номер регистрационного удостоверения (РУ)
+        model:
+          type: [string, "null"]
+          description: Модель
+        manufacturer:
+          type: [string, "null"]
+          description: Производитель
+        nkmi_codes:
+          type: array
+          items:
+            type: string
+          default: []
+          description: Коды НКМИ
+        okpd2_codes:
+          type: array
+          items:
+            type: string
+          default: []
+        okp_codes:
+          type: array
+          items:
+            type: string
+          default: []
+        ktru_codes:
+          type: array
+          items:
+            type: string
+          default: []
+        logic:
+          type: string
+          enum: [AND, OR]
+          default: AND
+          description: Объединение явных условий
+        allow_okpd2_text_fallback:
+          type: boolean
+          default: false
+          description: Повторить поиск по названию, если поиск с единственным типом кода ОКПД2 в режиме AND не дал кандидатов.
+        filters:
+          $ref: "#/components/schemas/SelectionFilters"
+        limits:
+          $ref: "#/components/schemas/SelectionLimits"
+        accessory_query:
+          type: string
+          maxLength: 500
+          description: Название принадлежности с диаметром или требованием к диаметру. Основной запрос ищет аппарат и его РУ.
+        requirements:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecRequirement"
+          default: []
+          description: |
+            Числовые требования к характеристикам. Сравнение детерминированное.
+            Исключается только доказанное расхождение на уровне модели.
+
+    SpecRequirement:
+      type: object
+      required: [parameter]
+      additionalProperties: false
+      properties:
+        parameter:
+          type: string
+          example: диаметр
+        op:
+          type: string
+          enum: [eq, lte, gte, lt, gt, range]
+          default: eq
+        value:
+          type: string
+          example: "10"
+        value_to:
+          type: [string, "null"]
+          description: Верхняя граница для op=range
+        unit:
+          type: string
+          example: мм
+        source:
+          type: string
+          description: Откуда взято требование — text, ktru или tz
+        fragment:
+          type: string
+          description: Дословный фрагмент входа или карточки КТРУ
+        source_ref:
+          type: string
+          description: Код КТРУ или имя файла ТЗ
+
+    SelectionFilters:
+      type: object
+      properties:
+        only_with_origin_docs:
+          type: boolean
+          default: false
+          description: Только с подтверждённым происхождением (ГИСП)
+        only_active_ru:
+          type: boolean
+          default: true
+          description: Только действующие РУ
+        as_of_date:
+          type: [string, "null"]
+          format: date
+          description: Дата актуальности правил и источников
+
+    SelectionLimits:
+      type: object
+      properties:
+        top_k:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 10
+          description: Размер короткого списка
+        include_probable:
+          type: boolean
+          default: true
+          description: Включать кандидатов со статусом probable
+
+    ExecutionPlan:
+      type: object
+      required: [branches, enrichment, warnings]
+      properties:
+        branches:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlanBranch"
+        enrichment:
+          type: array
+          items:
+            type: string
+          example: [compliance-service, origin-service]
+        warnings:
+          type: array
+          items:
+            type: string
+
+    PlanBranch:
+      type: object
+      required: [id, service, reason]
+      properties:
+        id:
+          type: string
+          example: ru_search_exact
+        service:
+          type: string
+          example: ru-service
+        reason:
+          type: string
+          example: ru_number present
+
+    SelectionResult:
+      type: object
+      required: [request_id, plan, candidates, source_versions, timing_ms]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        plan:
+          $ref: "#/components/schemas/SelectionResultPlan"
+        candidates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Candidate"
+        supplier_offers:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupplierOffer"
+          description: Входящие КП по найденным исполнениям или запрошенным точным артикулам.
+        excluded:
+          type: array
+          items:
+            $ref: "#/components/schemas/Candidate"
+          description: Модели, исключённые доказанным расхождением характеристик
+        source_versions:
+          $ref: "#/components/schemas/SourceVersions"
+        timing_ms:
+          $ref: "#/components/schemas/TimingMs"
+
+    SelectionResultPlan:
+      type: object
+      properties:
+        branches:
+          type: array
+          items:
+            type: string
+          description: ID активных веток (краткая форма)
+        warnings:
+          type: array
+          items:
+            type: string
+          description: Сообщения об изменениях условий поиска при выполнении запроса.
+
+    SupplierOffer:
+      type: object
+      required: [id, ru_number, item_name, supplier, source]
+      properties:
+        id:
+          type: integer
+        ru_number:
+          type: string
+        item_name:
+          type: string
+        model_stable_id:
+          type: [string, "null"]
+        registry_article:
+          type: [string, "null"]
+        supplier_article:
+          type: [string, "null"]
+        price:
+          type: object
+          required: [amount, currency, vat_status, vat_rate]
+          description: Цена за единицу из входящего КП с учётом скидки.
+          properties:
+            amount:
+              type: string
+              pattern: "^[0-9]+\\.[0-9]{2}$"
+            currency:
+              type: string
+              pattern: "^[A-Z]{3}$"
+            vat_status:
+              enum: [included, exempt, null]
+            vat_rate:
+              type: [string, "null"]
+        supplier:
+          type: object
+          required: [name]
+          properties:
+            name:
+              type: string
+            inn:
+              type: [string, "null"]
+        source:
+          allOf:
+            - $ref: "#/components/schemas/SupplierOfferDocument"
+            - type: object
+              required: [type, number, date]
+              properties:
+                type:
+                  const: incoming_quote
+                number:
+                  type: string
+                date:
+                  type: string
+                  format: date
+        mapping_source:
+          $ref: "#/components/schemas/SupplierOfferDocument"
+        estimate_discrepancy:
+          allOf:
+            - $ref: "#/components/schemas/SupplierOfferDocument"
+            - type: object
+              required: [supplier_name]
+              properties:
+                supplier_name:
+                  type: string
+
+    SupplierOfferDocument:
+      type: object
+      required: [filename, locator, sha256]
+      properties:
+        filename:
+          type: string
+        locator:
+          type: string
+        sha256:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+
+    Candidate:
+      type: object
+      required: [stable_id, rank, confidence, needs_review, item, match_reasons]
+      properties:
+        supplier_offers:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupplierOffer"
+          description: КП, привязанные к идентификатору этого исполнения.
+        stable_id:
+          type: string
+          example: "ru:ФСЗ-2010-12345:model-001"
+        rank:
+          type: integer
+          minimum: 1
+        confidence:
+          $ref: "#/components/schemas/Confidence"
+        needs_review:
+          type: boolean
+        item:
+          $ref: "#/components/schemas/ItemCard"
+        match_reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/MatchReason"
+        national_regime:
+          $ref: "#/components/schemas/NationalRegime"
+        origin:
+          $ref: "#/components/schemas/OriginInfo"
+        characteristics:
+          type: array
+          items:
+            $ref: "#/components/schemas/CandidateCharacteristic"
+        characteristics_uncertain:
+          type: array
+          items:
+            $ref: "#/components/schemas/CandidateCharacteristic"
+        characteristics_status:
+          type: string
+          enum: [present, missing, group_only, unavailable]
+        characteristics_note:
+          type: [string, "null"]
+          description: Явная пометка, если характеристик нет или библиотека недоступна
+        spec_checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpecCheck"
+
+    CandidateCharacteristic:
+      type: object
+      properties:
+        parameter:
+          type: string
+        value:
+          type: string
+        unit:
+          type: [string, "null"]
+        scope:
+          type: string
+          enum: [record, group, model]
+        quote:
+          type: string
+        page_number:
+          type: integer
+        status:
+          type: string
+        source_kind:
+          type: string
+          enum: [ru, manufacturer]
+        source_url:
+          type: [string, "null"]
+        model_stable_id:
+          type: [string, "null"]
+
+    SpecCheck:
+      type: object
+      properties:
+        parameter:
+          type: string
+        op:
+          type: string
+        value:
+          type: string
+        unit:
+          type: string
+        verdict:
+          type: string
+          enum: [match, mismatch, uncertain]
+        actual_value:
+          type: string
+          description: Фактическое значение подтверждённого типа принадлежности.
+        sources:
+          type: array
+          items:
+            type: object
+            required: [kind, title, url, pages, quote]
+            properties:
+              kind:
+                type: string
+                enum: [ru, manufacturer]
+              title:
+                type: string
+              url:
+                type: string
+                format: uri
+              pages:
+                type: array
+                items:
+                  type: integer
+              quote:
+                type: string
+        reason:
+          type: string
+        quote:
+          type: [string, "null"]
+        source_kind:
+          type: [string, "null"]
+        scope:
+          type: [string, "null"]
+
+    ItemCard:
+      type: object
+      properties:
+        accessory:
+          type: object
+          required: [article, source_uid, quote, compatible_models]
+          properties:
+            article:
+              type: string
+            source_uid:
+              type: string
+              description: Идентификатор записи РУ, из состава которой взята принадлежность.
+            quote:
+              type: string
+            compatible_models:
+              type: array
+              items:
+                type: string
+        ru_number:
+          type: string
+        name:
+          type: string
+        manufacturer:
+          type: string
+        holder:
+          type: string
+          description: Держатель РУ
+        nkmi:
+          type: array
+          items:
+            type: string
+        okpd2:
+          type: array
+          items:
+            type: string
+        okp:
+          type: array
+          items:
+            type: string
+          description: Коды ОКП (если пришли из resolve)
+
+    MatchReason:
+      type: object
+      required: [type, detail]
+      properties:
+        type:
+          type: string
+          enum:
+            - ru_exact
+            - model_exact
+            - composition_article
+            - nkmi_exact
+            - okpd2_exact
+            - okp_exact
+            - okp_resolve
+            - ktru_exact
+            - nkmi_related
+            - okpd2_related
+            - manufacturer_match
+            - name_ft
+            - name_fuzzy
+            - semantic
+          description: |
+            Единый словарь ядра (libs/med_orchestrator/reasons.py).
+            *_exact — код из запроса; okp_resolve — код НКМИ / ОКПД2,
+            полученный из ОКП через классификатор; ktru_exact — код из
+            раскрытия КТРУ; *_related — код, связанный через классификатор.
+          example: nkmi_exact
+        detail:
+          type: string
+
+    NationalRegime:
+      type: object
+      description: ПП №1875 — национальный режим закупок
+      properties:
+        status:
+          type: string
+          enum:
+            - none
+            - advantage
+            - restriction
+            - prohibition
+            - ambiguous
+            - needs_review
+          description: |
+            `none` — не в перечнях; `ambiguous` — неоднозначное пересечение;
+            `needs_review` — требуется ручная проверка.
+        confidence:
+          $ref: "#/components/schemas/Confidence"
+        rule_ref:
+          type: ["object", "null"]
+          properties:
+            list:
+              type: string
+            position:
+              type: string
+            version:
+              type: string
+        explanation:
+          type: string
+
+    OriginInfo:
+      type: object
+      description: ГИСП / РРПП — происхождение
+      properties:
+        status:
+          type: string
+          enum: [confirmed, probable, not_found, needs_review]
+          description: |
+            `not_found` — совпадение не подтверждено; не означает отказ от позиции.
+        confidence:
+          $ref: "#/components/schemas/Confidence"
+        explanation:
+          type: string
+        extract_number:
+          type: [string, "null"]
+          description: Номер выписки (реестровый номер ГИСП)
+        points:
+          type: [number, "null"]
+          description: Совокупные баллы локализации; null если в реестре не заполнены
+
+    Confidence:
+      type: string
+      enum: [confirmed, probable, disputed, not_found, low]
+
+    SourceVersions:
+      type: object
+      additionalProperties:
+        $ref: "#/components/schemas/SourceVersion"
+
+    SourceVersion:
+      type: object
+      properties:
+        version_id:
+          type: string
+        as_of:
+          type: string
+          format: date
+
+    TimingMs:
+      type: object
+      properties:
+        total:
+          type: integer
+        planning:
+          type: integer
+        retrieval:
+          type: integer
+        enrichment:
+          type: integer
+        ranking:
+          type: integer
+        characteristics:
+          type: integer
+
+    SelectionHistoryItem:
+      type: object
+      required: [request_id, created_at, query_summary, candidates_count]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        query_summary:
+          type: string
+          description: Краткое описание запроса для списка
+          example: "РУ ФСЗ 2010/12345"
+        candidates_count:
+          type: integer
+          minimum: 0
+        timing_total_ms:
+          type: integer
+          description: Полное время подбора, мс
+        batch_id:
+          type: ["string", "null"]
+          format: uuid
+          description: Если подбор из ИИ-пакета
+        position_index:
+          type: ["integer", "null"]
+        position_label:
+          type: ["string", "null"]
+        positions_total:
+          type: ["integer", "null"]
+
+    SelectionHistoryDetail:
+      type: object
+      required: [request_id, created_at, query_summary, candidates_count, request, result]
+      description: Полная карточка истории — исходный запрос и сохранённый результат
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        query_summary:
+          type: string
+        candidates_count:
+          type: integer
+          minimum: 0
+        timing_total_ms:
+          type: [integer, "null"]
+        request:
+          $ref: "#/components/schemas/SelectionRequest"
+        result:
+          $ref: "#/components/schemas/SelectionResult"
+
+    SelectionHistoryPage:
+      type: object
+      required: [count, page, page_size, results]
+      properties:
+        count:
+          type: integer
+          description: Всего записей
+        page:
+          type: integer
+        page_size:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SelectionHistoryItem"
+
+    SelectionExportRequest:
+      type: object
+      required: [request_id, format]
+      additionalProperties: false
+      properties:
+        request_id:
+          type: string
+          format: uuid
+          description: ID сохранённого подбора
+        format:
+          type: string
+          enum: [xlsx, csv]
+
+    SelectionExportResponse:
+      type: object
+      required: [request_id, format, download_url]
+      description: |
+        JSON-ответ, если файл отдаётся по временной ссылке.
+        Альтернатива — бинарный ответ `200` с Content-Type xlsx/csv.
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        format:
+          type: string
+          enum: [xlsx, csv]
+        download_url:
+          type: string
+          description: Относительный или абсолютный URL файла
+        expires_at:
+          type: ["string", "null"]
+          format: date-time
+
+    SourcesStatusResponse:
+      type: object
+      required: [sources]
+      x-implementation: done
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/SourceStatusItem"
+
+    SourceStatusItem:
+      type: object
+      required: [id, status, mode]
+      properties:
+        id:
+          type: string
+          example: ru
+        version_id:
+          type: ["string", "null"]
+        as_of:
+          type: ["string", "null"]
+          format: date
+        status:
+          type: string
+          enum: [ok, syncing, error, unknown]
+        mode:
+          type: string
+          enum: [mock, live]
+        last_sync:
+          type: ["object", "null"]
+          additionalProperties: true
+
+    SourceSyncRunResponse:
+      type: object
+      required: [run_id, source, status]
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        trigger:
+          type: string
+          enum: [schedule, manual, api]
+        status:
+          type: string
+          enum: [queued, running, ok, error]
+        force:
+          type: boolean
+        job_id:
+          type: ["string", "null"]
+        queued_at:
+          type: ["string", "null"]
+          format: date-time
+        started_at:
+          type: ["string", "null"]
+          format: date-time
+        finished_at:
+          type: ["string", "null"]
+          format: date-time
+        detail:
+          type: ["string", "null"]
+        exit_code:
+          type: ["integer", "null"]
+
+    ErrorResponse:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          oneOf:
+            - type: string
+            - type: object
+            - type: array
+          description: Сообщение об ошибке или детали валидации
+    AiSelectionBatchResponse:
+      type: object
+      required: [batch_id, status, positions]
+      properties:
+        batch_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [ok, error]
+        error_detail:
+          type: ["string", "null"]
+        source_text:
+          type: string
+        files:
+          type: array
+          items:
+            type: object
+        ignored:
+          type: array
+          items:
+            type: object
+        notes:
+          type: array
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: string
+        model:
+          type: string
+        prompt_version:
+          type: string
+        input_tokens:
+          type: integer
+        output_tokens:
+          type: integer
+        estimated_cost_usd:
+          type: number
+        parse_ms:
+          type: ["integer", "null"]
+        positions:
+          type: array
+          items:
+            type: object
+            properties:
+              index:
+                type: integer
+              label:
+                type: string
+              quantity:
+                type: ["string", "null"]
+              request_id:
+                type: string
+                format: uuid
+              request:
+                $ref: "#/components/schemas/SelectionRequest"
+              sources:
+                type: array
+                items:
+                  type: object
+              warnings:
+                type: array
+                items:
+                  type: string
+              result:
+                $ref: "#/components/schemas/SelectionResult"

@@ -5,7 +5,7 @@
 <section class="panel">
   <h1>Проверка отгрузки</h1>
   <p class="muted">Введите список позиций отгрузки или загрузите файл. Результат появится в таблице.</p>
-  <form method="post" action="/run" enctype="multipart/form-data">
+  <form method="post" action="{% url 'run' %}" enctype="multipart/form-data">
     {% csrf_token %}
     <label>Запрос
       <input type="text" name="query" value="{{ query }}" placeholder="Шприц одноразовый 5 мл">
@@ -25,7 +25,7 @@
 <section class="panel">
   <div class="toolbar">
     <input id="filter" type="search" placeholder="Фильтр по таблице">
-    <a class="button" href="/export">Скачать результат</a>
+    <a class="button" href="{% url 'export' %}">Скачать результат</a>
   </div>
   <table>
     <thead><tr><th>Позиция</th><th>Статус</th><th>Источник</th></tr></thead>

@@ -30,7 +30,7 @@ class InventMedIdMiddleware:
     def __call__(self, request):
         if not enabled():
             return self.get_response(request)
-        if any(request.path.startswith(prefix) for prefix in OPEN_PREFIXES):
+        if any(request.path_info.startswith(prefix) for prefix in OPEN_PREFIXES):
             return self.get_response(request)
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated:
@@ -39,7 +39,7 @@ class InventMedIdMiddleware:
             if role and role in roles:
                 return self.get_response(request)
             return HttpResponse("Недостаточно прав InventMed ID", status=403)
-        return redirect(f"/auth/login?next={request.path}")
+        return redirect((settings.FORCE_SCRIPT_NAME or "") + "/auth/login?" + urlencode({"next": request.path}))
 
 
 def login_view(request):
@@ -53,7 +53,7 @@ def login_view(request):
             "client_id": settings.KEYCLOAK_CLIENT_ID,
             "response_type": "code",
             "scope": "openid profile email",
-            "redirect_uri": request.build_absolute_uri("/auth/callback"),
+            "redirect_uri": request.build_absolute_uri((settings.FORCE_SCRIPT_NAME or "") + "/auth/callback"),
             "state": state,
         }
     )
@@ -72,7 +72,7 @@ def callback_view(request):
                 "code": code,
                 "client_id": settings.KEYCLOAK_CLIENT_ID,
                 "client_secret": settings.KEYCLOAK_CLIENT_SECRET,
-                "redirect_uri": request.build_absolute_uri("/auth/callback"),
+                "redirect_uri": request.build_absolute_uri((settings.FORCE_SCRIPT_NAME or "") + "/auth/callback"),
             },
             timeout=15,
         )
@@ -97,4 +97,4 @@ def callback_view(request):
 
 def logout_view(request):
     logout(request)
-    return redirect("/")
+    return redirect((settings.FORCE_SCRIPT_NAME or "") + "/")

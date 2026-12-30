@@ -2,28 +2,37 @@ name: prod
 on:
   push:
     branches: [main]
+permissions:
+  contents: read
+  actions: read
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: prod-services
+    concurrency: release-prod-services
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy the same image digest
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Resolve successful stage run for identical source tree
         env:
-          IMAGE_DIGEST: ${{ vars.STAGE_IMAGE_DIGEST }}
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$IMAGE_DIGEST" ]; then
-            echo "Нет digest образа со stage"
-            exit 1
-          fi
-          if [ -z "$DEPLOY_HOST" ]; then
-            echo "Секреты prod-services ещё не заданы"
-            exit 1
-          fi
-          echo "На prod-services уходит тот же образ $IMAGE_DIGEST"
-      - name: Health ready smoke
-        run: echo "После переключения проверяются /health, /ready и smoke"
-      - name: Rollback
-        if: failure()
-        run: echo "Откат на предыдущий образ"
+          tree=$(git rev-parse HEAD^{tree})
+          run=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/stage.yml/runs?branch=dev&event=push&status=success&per_page=100" --jq '.workflow_runs[].id' > "$RUNNER_TEMP/runs"
+            while read -r id; do
+              found=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq ".artifacts[] | select(.expired == false and (.name | startswith(\"stage-$tree-\"))) | .id" | head -1)
+              if [[ -n $found ]]; then echo "$found"; break; fi
+            done < "$RUNNER_TEMP/runs")
+          test -n "$run"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$run/zip" > "$RUNNER_TEMP/image.zip"
+          unzip -p "$RUNNER_TEMP/image.zip" image.txt > "$RUNNER_TEMP/image.txt"
+      - name: Promote tested digest
+        run: bash scripts/release-ssh.sh deploy "$(cat "$RUNNER_TEMP/image.txt")"
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}

@@ -7,8 +7,8 @@ import subprocess
 import sys
 
 
-def run(args: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(args, capture_output=True, text=True)
+def run(args: list[str], payload=None) -> subprocess.CompletedProcess:
+    return subprocess.run(args, capture_output=True, text=True, input=payload)
 
 
 def main() -> int:
@@ -43,7 +43,7 @@ def main() -> int:
                 "PUT",
                 "--input",
                 "-",
-            ]
+            ], json.dumps(protection)
         )
         if protected.returncode != 0:
             print(f"Не удалось закрыть прямой push в {branch}. Нужны права admin.")
