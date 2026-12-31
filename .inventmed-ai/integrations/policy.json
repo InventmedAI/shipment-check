@@ -1,0 +1,10 @@
+{
+  "network": false,
+  "default": "deny",
+  "actions": {
+    "catalog.lookup": "fixture",
+    "notice.read": "fixture",
+    "certificate.read": "fixture",
+    "service.status": "fixture"
+  }
+}

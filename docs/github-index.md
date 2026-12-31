@@ -1,41 +1,108 @@
-# Все Markdown-файлы InventMedAI
+# Документы учебной копии
 
-[Начать с комплекта заказчика](README.md) · [Схема основной платформы](inventmed-core.svg)
-
-| Файл | Конструктор | Проверка отгрузки | Проверка заявки |
-|---|---|---|---|
-| .cursor/skills/change-service/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/.cursor/skills/change-service/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/.cursor/skills/change-service/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/.cursor/skills/change-service/SKILL.md) |
-| .cursor/skills/diagnose-service/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/.cursor/skills/diagnose-service/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/.cursor/skills/diagnose-service/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/.cursor/skills/diagnose-service/SKILL.md) |
-| .cursor/skills/init-service/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/.cursor/skills/init-service/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/.cursor/skills/init-service/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/.cursor/skills/init-service/SKILL.md) |
-| .cursor/skills/local-run/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/.cursor/skills/local-run/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/.cursor/skills/local-run/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/.cursor/skills/local-run/SKILL.md) |
-| .cursor/skills/manage-access/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/.cursor/skills/manage-access/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/.cursor/skills/manage-access/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/.cursor/skills/manage-access/SKILL.md) |
-| .cursor/skills/release-service/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/.cursor/skills/release-service/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/.cursor/skills/release-service/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/.cursor/skills/release-service/SKILL.md) |
-| .cursor/skills/run-tests/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/.cursor/skills/run-tests/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/.cursor/skills/run-tests/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/.cursor/skills/run-tests/SKILL.md) |
-| .cursor/skills/use-platform/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/.cursor/skills/use-platform/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/.cursor/skills/use-platform/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/.cursor/skills/use-platform/SKILL.md) |
-| .cursor/skills/use-service/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/.cursor/skills/use-service/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/.cursor/skills/use-service/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/.cursor/skills/use-service/SKILL.md) |
-| AGENTS.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/AGENTS.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/AGENTS.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/AGENTS.md) |
-| HANDOVER.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/HANDOVER.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/HANDOVER.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/HANDOVER.md) |
-| INIT_PROMPT.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/INIT_PROMPT.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/INIT_PROMPT.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/INIT_PROMPT.md) |
-| README.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/README.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/README.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/README.md) |
-| SERVICE.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/SERVICE.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/SERVICE.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/SERVICE.md) |
-| docs/README.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/README.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/README.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/README.md) |
-| docs/acceptance.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/acceptance.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/acceptance.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/acceptance.md) |
-| docs/access.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/access.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/access.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/access.md) |
-| docs/architecture.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/architecture.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/architecture.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/architecture.md) |
-| docs/developer-reference.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/developer-reference.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/developer-reference.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/developer-reference.md) |
-| docs/first-service.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/first-service.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/first-service.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/first-service.md) |
-| docs/github-index.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/github-index.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/github-index.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/github-index.md) |
-| docs/operator.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/operator.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/operator.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/operator.md) |
-| docs/platform-design.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/platform-design.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/platform-design.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/platform-design.md) |
-| docs/platform.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/platform.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/platform.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/platform.md) |
-| docs/servers.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/servers.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/servers.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/servers.md) |
-| docs/user-guide.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/docs/user-guide.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/docs/user-guide.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/docs/user-guide.md) |
-| skills/change-service/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/change-service/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/change-service/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/change-service/SKILL.md) |
-| skills/diagnose-service/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/diagnose-service/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/diagnose-service/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/diagnose-service/SKILL.md) |
-| skills/init-service/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/init-service/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/init-service/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/init-service/SKILL.md) |
-| skills/local-run/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/local-run/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/local-run/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/local-run/SKILL.md) |
-| skills/manage-access/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/manage-access/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/manage-access/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/manage-access/SKILL.md) |
-| skills/release-service/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/release-service/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/release-service/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/release-service/SKILL.md) |
-| skills/run-tests/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/run-tests/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/run-tests/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/run-tests/SKILL.md) |
-| skills/use-platform/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/use-platform/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/use-platform/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/use-platform/SKILL.md) |
-| skills/use-service/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/use-service/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/use-service/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/use-service/SKILL.md) |
+- [.agents/skills/inventmed/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.agents/skills/inventmed/SKILL.md)
+- [.claude/skills/inventmed/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.claude/skills/inventmed/SKILL.md)
+- [.cursor/skills/accept-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/accept-service/SKILL.md)
+- [.cursor/skills/change-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/change-service/SKILL.md)
+- [.cursor/skills/design-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/design-service/SKILL.md)
+- [.cursor/skills/diagnose-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/diagnose-service/SKILL.md)
+- [.cursor/skills/discover-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/discover-service/SKILL.md)
+- [.cursor/skills/evaluate-agent/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/evaluate-agent/SKILL.md)
+- [.cursor/skills/generate-architecture/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/generate-architecture/SKILL.md)
+- [.cursor/skills/impact-analysis/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/impact-analysis/SKILL.md)
+- [.cursor/skills/init-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/init-service/SKILL.md)
+- [.cursor/skills/local-run/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/local-run/SKILL.md)
+- [.cursor/skills/manage-access/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/manage-access/SKILL.md)
+- [.cursor/skills/plan-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/plan-service/SKILL.md)
+- [.cursor/skills/prototype-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/prototype-service/SKILL.md)
+- [.cursor/skills/refresh-docs/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/refresh-docs/SKILL.md)
+- [.cursor/skills/release-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/release-service/SKILL.md)
+- [.cursor/skills/request-environment/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/request-environment/SKILL.md)
+- [.cursor/skills/resume-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/resume-service/SKILL.md)
+- [.cursor/skills/retire-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/retire-service/SKILL.md)
+- [.cursor/skills/review-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/review-service/SKILL.md)
+- [.cursor/skills/rollback-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/rollback-service/SKILL.md)
+- [.cursor/skills/run-tests/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/run-tests/SKILL.md)
+- [.cursor/skills/security-review/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/security-review/SKILL.md)
+- [.cursor/skills/use-platform/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/use-platform/SKILL.md)
+- [.cursor/skills/use-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/use-service/SKILL.md)
+- [.cursor/skills/verify-contract/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.cursor/skills/verify-contract/SKILL.md)
+- [.inventmed-ai/code-docs.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/code-docs.md)
+- [.inventmed-ai/commands.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/commands.md)
+- [.inventmed-ai/flow.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/flow.md)
+- [.inventmed-ai/gates/acceptance.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/gates/acceptance.md)
+- [.inventmed-ai/hooks/README.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/hooks/README.md)
+- [.inventmed-ai/integrations/README.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/integrations/README.md)
+- [.inventmed-ai/knowledge/domain.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/knowledge/domain.md)
+- [.inventmed-ai/knowledge/operations.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/knowledge/operations.md)
+- [.inventmed-ai/knowledge/platform.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/knowledge/platform.md)
+- [.inventmed-ai/roles/analyst.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/roles/analyst.md)
+- [.inventmed-ai/roles/architect.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/roles/architect.md)
+- [.inventmed-ai/roles/coordinator.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/roles/coordinator.md)
+- [.inventmed-ai/roles/developer.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/roles/developer.md)
+- [.inventmed-ai/roles/operator.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/roles/operator.md)
+- [.inventmed-ai/roles/qa.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/roles/qa.md)
+- [.inventmed-ai/roles/reviewer.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/roles/reviewer.md)
+- [.inventmed-ai/roles/security.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/roles/security.md)
+- [.inventmed-ai/roles/ux.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/roles/ux.md)
+- [.inventmed-ai/roles/writer.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/roles/writer.md)
+- [.inventmed-ai/templates/acceptance.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/acceptance.md)
+- [.inventmed-ai/templates/api.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/api.md)
+- [.inventmed-ai/templates/architecture.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/architecture.md)
+- [.inventmed-ai/templates/brief.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/brief.md)
+- [.inventmed-ai/templates/data-model.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/data-model.md)
+- [.inventmed-ai/templates/decision.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/decision.md)
+- [.inventmed-ai/templates/environment.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/environment.md)
+- [.inventmed-ai/templates/handoff.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/handoff.md)
+- [.inventmed-ai/templates/implementation-plan.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/implementation-plan.md)
+- [.inventmed-ai/templates/operations.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/operations.md)
+- [.inventmed-ai/templates/release-report.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/release-report.md)
+- [.inventmed-ai/templates/scenarios.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/scenarios.md)
+- [.inventmed-ai/templates/specification.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/specification.md)
+- [.inventmed-ai/templates/test-plan.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/test-plan.md)
+- [.inventmed-ai/templates/user-guide.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/.inventmed-ai/templates/user-guide.md)
+- [AGENTS.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/AGENTS.md)
+- [CLAUDE.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/CLAUDE.md)
+- [HANDOVER.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/HANDOVER.md)
+- [INIT_PROMPT.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/INIT_PROMPT.md)
+- [README.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/README.md)
+- [SERVICE.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/SERVICE.md)
+- [docs/README.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/README.md)
+- [docs/acceptance.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/acceptance.md)
+- [docs/access.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/access.md)
+- [docs/ai-map.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/ai-map.md)
+- [docs/ai-observed.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/ai-observed.md)
+- [docs/architecture.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/architecture.md)
+- [docs/developer-reference.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/developer-reference.md)
+- [docs/first-service.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/first-service.md)
+- [docs/github-index.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/github-index.md)
+- [docs/operator.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/operator.md)
+- [docs/pilot-results.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/pilot-results.md)
+- [docs/platform-design.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/platform-design.md)
+- [docs/platform.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/platform.md)
+- [docs/user-guide.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/user-guide.md)
+- [skills/accept-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/accept-service/SKILL.md)
+- [skills/change-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/change-service/SKILL.md)
+- [skills/design-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/design-service/SKILL.md)
+- [skills/diagnose-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/diagnose-service/SKILL.md)
+- [skills/discover-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/discover-service/SKILL.md)
+- [skills/evaluate-agent/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/evaluate-agent/SKILL.md)
+- [skills/generate-architecture/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/generate-architecture/SKILL.md)
+- [skills/impact-analysis/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/impact-analysis/SKILL.md)
+- [skills/init-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/init-service/SKILL.md)
+- [skills/local-run/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/local-run/SKILL.md)
+- [skills/manage-access/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/manage-access/SKILL.md)
+- [skills/plan-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/plan-service/SKILL.md)
+- [skills/prototype-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/prototype-service/SKILL.md)
+- [skills/refresh-docs/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/refresh-docs/SKILL.md)
+- [skills/release-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/release-service/SKILL.md)
+- [skills/request-environment/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/request-environment/SKILL.md)
+- [skills/resume-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/resume-service/SKILL.md)
+- [skills/retire-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/retire-service/SKILL.md)
+- [skills/review-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/review-service/SKILL.md)
+- [skills/rollback-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/rollback-service/SKILL.md)
+- [skills/run-tests/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/run-tests/SKILL.md)
+- [skills/security-review/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/security-review/SKILL.md)
+- [skills/use-platform/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/use-platform/SKILL.md)
+- [skills/use-service/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/use-service/SKILL.md)
+- [skills/verify-contract/SKILL.md](https://github.com/InventmedAI/shipment-check/blob/employee-training/skills/verify-contract/SKILL.md)

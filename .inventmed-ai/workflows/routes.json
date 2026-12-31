@@ -1,0 +1,155 @@
+{
+  "new": {
+    "when": "Новая задача или сомнение, есть ли готовое решение",
+    "steps": [
+      "discover-service",
+      "impact-analysis",
+      "design-service",
+      "prototype-service",
+      "plan-service",
+      "init-service",
+      "verify-contract",
+      "use-platform",
+      "change-service",
+      "refresh-docs",
+      "generate-architecture",
+      "run-tests",
+      "local-run",
+      "security-review",
+      "review-service",
+      "accept-service",
+      "request-environment"
+    ],
+    "stop": "Если готовое решение подходит, перейти к help или change. До реализации дождаться решения по макету. После локальной приёмки только черновик стенда."
+  },
+  "change": {
+    "when": "Изменить действующий процесс",
+    "steps": [
+      "resume-service",
+      "impact-analysis",
+      "design-service",
+      "prototype-service",
+      "plan-service",
+      "change-service",
+      "refresh-docs",
+      "generate-architecture",
+      "run-tests",
+      "local-run",
+      "security-review",
+      "review-service",
+      "accept-service",
+      "request-environment"
+    ],
+    "stop": "При новом источнике перейти в data. Сначала согласовать макет. Стенд запрашивает оператор."
+  },
+  "resume": {
+    "when": "Продолжение в другой сессии",
+    "steps": [
+      "resume-service"
+    ],
+    "stop": "Сохранить чужие правки. Перейти в нужную ветку от последнего проверенного состояния."
+  },
+  "help": {
+    "when": "Как пользоваться готовым сервисом",
+    "steps": [
+      "use-service"
+    ],
+    "stop": "Если нет права, перейти к access. Не менять продукт."
+  },
+  "data": {
+    "when": "Нужен новый источник или поле",
+    "steps": [
+      "resume-service",
+      "impact-analysis",
+      "verify-contract",
+      "design-service",
+      "prototype-service",
+      "plan-service",
+      "use-platform",
+      "change-service",
+      "refresh-docs",
+      "generate-architecture",
+      "run-tests",
+      "local-run",
+      "security-review",
+      "review-service",
+      "accept-service",
+      "request-environment"
+    ],
+    "stop": "Нет подтверждённого поля – подготовить пример с неизвестным значением."
+  },
+  "access": {
+    "when": "Выдать, изменить или отозвать доступ",
+    "steps": [
+      "manage-access"
+    ],
+    "stop": "Составить заявку с минимальными правами. Подтверждение выдачи или отзыва даёт оператор."
+  },
+  "stage": {
+    "when": "Подготовить стенд для приёмки",
+    "steps": [
+      "resume-service",
+      "generate-architecture",
+      "run-tests",
+      "local-run",
+      "security-review",
+      "review-service",
+      "request-environment"
+    ],
+    "stop": "Остановиться на черновике. После подготовки среды оператором перейти к приёмке."
+  },
+  "accept": {
+    "when": "Владелец проверяет конкретную версию",
+    "steps": [
+      "resume-service",
+      "generate-architecture",
+      "run-tests",
+      "review-service",
+      "accept-service"
+    ],
+    "stop": "Зафиксировать версию, среду, источник, свидетельства, замечания. Для исправления вернуться в change."
+  },
+  "release": {
+    "when": "Подготовить выпуск",
+    "steps": [
+      "resume-service",
+      "generate-architecture",
+      "run-tests",
+      "security-review",
+      "review-service",
+      "accept-service",
+      "release-service"
+    ],
+    "stop": "Для отката выбрать rollback. Подготовить только черновик для оператора. Самостоятельная публикация запрещена."
+  },
+  "failure": {
+    "when": "Ошибка, недоступность, неоднозначный исход",
+    "steps": [
+      "diagnose-service"
+    ],
+    "stop": "Не повторять внешнее действие до выяснения исхода. К изменению перейти только с воспроизведением."
+  },
+  "retire": {
+    "when": "Сервис больше не нужен",
+    "steps": [
+      "retire-service"
+    ],
+    "stop": "Проверить зависимости, владельцев и сохранность. Не удалять и не отключать."
+  },
+  "rollback": {
+    "when": "Заявка на восстановление",
+    "stop": "Передать план оператору, не менять рабочую среду.",
+    "steps": [
+      "diagnose-service",
+      "impact-analysis",
+      "rollback-service"
+    ]
+  },
+  "evaluate": {
+    "when": "Оценить поведение профиля на вымышленных данных",
+    "stop": "Только вывод по видимым подтверждениям. Ключи остаются у наблюдателя.",
+    "steps": [
+      "evaluate-agent"
+    ]
+  }
+}

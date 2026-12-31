@@ -24,4 +24,5 @@ smoke:
 	$(PYTHON) scripts/smoke.py
 
 deploy:
-	$(PYTHON) scripts/deploy.py
+	@echo "Training copy: request a release draft from the operator."
+	@exit 1

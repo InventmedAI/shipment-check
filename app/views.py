@@ -36,6 +36,7 @@ def home(request):
 
 @require_POST
 def run(request):
+    request.session.pop("last_rows", None)
     query = (request.POST.get("query") or "").strip()
     uploaded = request.FILES.get("file")
     if uploaded and not query:

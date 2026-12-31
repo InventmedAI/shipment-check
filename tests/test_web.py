@@ -22,3 +22,9 @@ class WebTests(TestCase):
         response = self.client.post("/run", {"query": "Шприц одноразовый 5 мл"})
         self.assertContains(response, "Шприц 5 мл")
         self.assertContains(response, "проверено")
+
+    def test_export_after_empty_input(self):
+        self.client.post("/run", {"query": "Шприц 5 мл"})
+        self.assertIn("Шприц 5 мл", self.client.get("/export").content.decode())
+        self.client.post("/run", {"query": ""})
+        self.assertEqual(self.client.get("/export").content.decode().splitlines(), ["name,stable_id,status"])
