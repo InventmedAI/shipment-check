@@ -1,5 +1,7 @@
 # Передача конструктора
 
+**Сотруднику InventMed:** [скачать учебный ZIP](https://github.com/InventmedAI/shipment-check/archive/refs/heads/employee-training.zip), распаковать и открыть **00-start.html**. [Результаты испытаний](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/pilot-results.md). Дальнейший материал этой ветки предназначен исполнителю и оператору.
+
 ## Пилот
 
 1. `shipment-check` собран из шаблона: паспорт, экран проверки отгрузки, `make check`.

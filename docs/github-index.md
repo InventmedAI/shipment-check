@@ -39,3 +39,9 @@
 | skills/run-tests/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/run-tests/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/run-tests/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/run-tests/SKILL.md) |
 | skills/use-platform/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/use-platform/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/use-platform/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/use-platform/SKILL.md) |
 | skills/use-service/SKILL.md | [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/customer-handoff/skills/use-service/SKILL.md) | [shipment-check](https://github.com/InventmedAI/shipment-check/blob/customer-handoff/skills/use-service/SKILL.md) | [bid-check](https://github.com/InventmedAI/bid-check/blob/customer-handoff/skills/use-service/SKILL.md) |
+
+## Документы для сотрудников
+
+- [inventmed-toolkit](https://github.com/InventmedAI/inventmed-toolkit/blob/employee-training/docs/github-index.md)
+- [shipment-check](https://github.com/InventmedAI/shipment-check/blob/employee-training/docs/github-index.md)
+- [bid-check](https://github.com/InventmedAI/bid-check/blob/employee-training/docs/github-index.md)
